@@ -17,11 +17,13 @@ export const getComparisonPeriodDateRange = (
         ?.getRange(theme.clientContext?.timezone)
     : primaryDateRange;
 
+  const resolvedPrimaryDateRange = primaryDateRangeRange ?? primaryDateRange;
+
   const comparisonPeriodOption = theme.defaults.comparisonPeriodsOptions.find(
     (option) => option.value === comparisonPeriod,
   );
 
-  return comparisonPeriodOption?.getRange(primaryDateRangeRange);
+  return comparisonPeriodOption?.getRange(resolvedPrimaryDateRange);
 };
 
 export const getComparisonPeriodLabel = (
