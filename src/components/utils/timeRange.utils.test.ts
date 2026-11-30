@@ -94,7 +94,7 @@ describe('getComparisonPeriodDateRange', () => {
       expect(getRange).toHaveBeenCalledWith(resolvedRange);
     });
 
-    it('passes undefined to getRange when relativeTimeString is not found in dateRangesOptions', () => {
+    it('falls back to primaryDateRange when relativeTimeString is not found in dateRangesOptions', () => {
       const dr: TimeRange = { from: undefined, to: undefined, relativeTimeString: 'Unknown range' };
       const getRange = vi.fn().mockReturnValue(undefined);
       const theme = makeTheme(
@@ -111,7 +111,7 @@ describe('getComparisonPeriodDateRange', () => {
 
       getComparisonPeriodDateRange(dr, 'Previous month', theme);
 
-      expect(getRange).toHaveBeenCalledWith(undefined);
+      expect(getRange).toHaveBeenCalledWith(dr);
     });
   });
 });
