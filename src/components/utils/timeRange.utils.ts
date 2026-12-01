@@ -1,6 +1,7 @@
 import { TimeRange } from '@embeddable.com/core';
 import { Theme } from '../../theme/theme.types';
 import { resolveI18nString } from '../component.utils';
+import { getTimeRangeFromPresets } from '../editors/dates/dates.utils';
 
 export const getComparisonPeriodDateRange = (
   primaryDateRange: TimeRange,
@@ -11,11 +12,12 @@ export const getComparisonPeriodDateRange = (
     return undefined;
   }
 
-  const primaryDateRangeRange = primaryDateRange?.relativeTimeString
-    ? theme.defaults.dateRangesOptions
-        .find((option) => option.value === primaryDateRange?.relativeTimeString)
-        ?.getRange(theme.clientContext?.timezone)
-    : primaryDateRange;
+  // Falls back to the received from/to when the relativeTimeString isn't a theme preset
+  const primaryDateRangeRange = getTimeRangeFromPresets(
+    primaryDateRange,
+    theme.defaults.dateRangesOptions,
+    theme.clientContext?.timezone,
+  );
 
   const comparisonPeriodOption = theme.defaults.comparisonPeriodsOptions.find(
     (option) => option.value === comparisonPeriod,

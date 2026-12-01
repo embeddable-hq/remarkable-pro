@@ -2,6 +2,8 @@ import { getComparisonPeriodDateRange, getComparisonPeriodLabel } from './timeRa
 import { resolveI18nString } from '../component.utils';
 import type { Theme } from '../../theme/theme.types';
 import type { TimeRange } from '@embeddable.com/core';
+import { defaultDateRangeOptions } from '../../theme/defaults/defaults.DateRanges.constants';
+import { defaultComparisonPeriodOptions } from '../../theme/defaults/defaults.ComparisonPeriods.constants';
 
 vi.mock('../component.utils', () => ({ resolveI18nString: vi.fn() }));
 
@@ -91,27 +93,54 @@ describe('getComparisonPeriodDateRange', () => {
       getComparisonPeriodDateRange(dr, 'Previous month', theme);
 
       expect(getDateRange).toHaveBeenCalled();
-      expect(getRange).toHaveBeenCalledWith(resolvedRange);
+      expect(getRange).toHaveBeenCalledWith({ ...resolvedRange, relativeTimeString: 'This month' });
     });
 
-    it('passes undefined to getRange when relativeTimeString is not found in dateRangesOptions', () => {
-      const dr: TimeRange = { from: undefined, to: undefined, relativeTimeString: 'Unknown range' };
+    it('falls back to the received from/to when relativeTimeString is not in dateRangesOptions', () => {
+      const dr: TimeRange = {
+        from: new Date('2026-09-01T00:00:00.000Z'),
+        to: new Date('2026-11-30T23:59:59.999Z'),
+        relativeTimeString: 'Last 3 months',
+      };
       const getRange = vi.fn().mockReturnValue(undefined);
       const theme = makeTheme(
-        [],
         [
           {
-            value: 'Previous month',
-            label: 'key|Previous month',
+            value: 'This month',
+            label: 'key|This month',
+            dateFormat: 'MMM YYYY',
+            getRange: vi.fn(),
+          },
+        ],
+        [
+          {
+            value: 'Previous period',
+            label: 'key|Previous period',
             dateFormat: 'MMM YYYY',
             getRange,
           },
         ],
       );
 
-      getComparisonPeriodDateRange(dr, 'Previous month', theme);
+      getComparisonPeriodDateRange(dr, 'Previous period', theme);
 
-      expect(getRange).toHaveBeenCalledWith(undefined);
+      expect(getRange).toHaveBeenCalledWith(dr);
+    });
+
+    it('does not throw with the real comparison options when relativeTimeString is unknown', () => {
+      const dr: TimeRange = {
+        from: new Date('2026-09-01T00:00:00.000Z'),
+        to: new Date('2026-11-30T23:59:59.999Z'),
+        relativeTimeString: 'Last 3 months',
+      };
+      const theme = makeTheme(defaultDateRangeOptions, defaultComparisonPeriodOptions);
+
+      for (const { value } of defaultComparisonPeriodOptions) {
+        expect(() => getComparisonPeriodDateRange(dr, value, theme)).not.toThrow();
+      }
+      expect(getComparisonPeriodDateRange(dr, 'Previous period', theme)?.from).toEqual(
+        new Date('2026-06-02T00:00:00.000Z'),
+      );
     });
   });
 });
