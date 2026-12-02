@@ -9,7 +9,10 @@ export const ThemeComponent = ({
   name: keyof ThemeComponents;
   fallback: ReactNode;
 }) => {
-  const render = (useTheme() as Theme).components?.[name];
-  const Rendered = useMemo(() => render && (() => <>{render(React)}</>), [render]);
-  return Rendered ? <Rendered /> : fallback;
+  const renderCustomComponent = (useTheme() as Theme).components?.[name];
+  const CustomComponent = useMemo(
+    () => renderCustomComponent && (() => <>{renderCustomComponent(React)}</>),
+    [renderCustomComponent],
+  );
+  return CustomComponent ? <CustomComponent /> : fallback;
 };
