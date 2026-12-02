@@ -1,5 +1,15 @@
 # @embeddable/remarkable-ui
 
+## 0.16.0
+
+### Minor Changes
+
+- 8ecee5a: Add `theme.components.ChartCardSkeleton` and `theme.components.ChartCardLoading` to replace the default ChartCard loaders (first-load skeleton and reload/export spinner). Each is a render function that receives the library's React instance, so themes can build loaders (including hooks) without importing React: `ChartCardLoading: ({ createElement: h }) => h('div', { className: 'my-spinner' })`.
+
+### Patch Changes
+
+- 1241a25: Fix comparison components crashing when the primary date range uses a relative preset not in `dateRangesOptions` (e.g. "Last 90 days"): the comparison period getter now receives the provided date range instead of `undefined`, so no comparison is shown when that range has no dates.
+
 ## 0.15.3
 
 ### Patch Changes
