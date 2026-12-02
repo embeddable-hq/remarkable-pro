@@ -64,7 +64,7 @@
   },
   "dependencies": {
     "@changesets/cli": "^2.29.6",
-    "@embeddable.com/remarkable-ui": "^3.10.0",
+    "@embeddable.com/remarkable-ui": "^3.10.1",
     "@tabler/icons-react": "^3.34.1",
     "chart.js": "^4.5.0",
     "chartjs-plugin-datalabels": "^2.2.0",
@@ -73,7 +73,7 @@
     "dayjs": "^1.11.14",
     "dom-to-image-more": "^3.6.3",
     "fast-equals": "^6.0.0",
-    "i18next": "^25.3.2",
+    "i18next": "^26.7.2",
     "mergician": "^2.0.2",
     "xlsx": "npm:@e965/xlsx@^0.20.3"
   },
@@ -85,6 +85,7 @@
     "@embeddable.com/sdk-utils": "^0.9.3",
     "@eslint/css": "^0.13.0",
     "@eslint/js": "^9.31.0",
+    "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/chroma-js": "^3.1.1",
     "@types/react": "^19.1.9",
@@ -97,7 +98,6 @@
     "eslint-plugin-prettier": "^5.5.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-storybook": "^9.0.17",
     "globals": "^16.3.0",
     "husky": "^9.1.7",
     "jsdom": "^28.1.0",

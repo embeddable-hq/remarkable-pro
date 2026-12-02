@@ -5,7 +5,6 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import pluginReact from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
-import storybook from 'eslint-plugin-storybook';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
@@ -86,9 +85,6 @@ export default defineConfig([
 
   // Prettier integration
   configPrettier,
-
-  // Storybook
-  ...storybook.configs['flat/recommended'],
 
   // Ignore
   globalIgnores([
