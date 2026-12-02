@@ -11,6 +11,7 @@ export type DimensionAndMeasureSingleSelectFieldProps<T> = {
   options: T[];
   placeholder?: string;
   clearable?: boolean;
+  ariaLabel?: string;
   onChange: (value: T | undefined, isUserAction?: boolean) => void;
 };
 
@@ -21,7 +22,7 @@ export const DimensionAndMeasureSingleSelectField = <T extends Dimension | Measu
 
   const [searchValue, setSearchValue] = useState<string>('');
 
-  const { selectedValue, options, clearable, placeholder, onChange } = props;
+  const { selectedValue, options, clearable, placeholder, ariaLabel, onChange } = props;
 
   const handleChange = (newValue: string | null) => {
     const newSelection = options.find((option) => option.name === newValue);
@@ -43,6 +44,7 @@ export const DimensionAndMeasureSingleSelectField = <T extends Dimension | Measu
 
   return (
     <SingleSelectField
+      ariaLabel={ariaLabel}
       searchable
       clearable={clearable}
       placeholder={placeholder}

@@ -80,6 +80,7 @@ const MultiSelectFieldPro = (props: MultiSelectFieldProProps) => {
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <MultiSelectField
+        ariaLabel={title}
         isClearable={clearable}
         isSearchable
         isLoading={results.isLoading}
