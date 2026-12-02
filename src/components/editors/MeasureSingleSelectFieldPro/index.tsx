@@ -35,6 +35,7 @@ const MeasureSingleSelectFieldPro = (props: MeasureSingleSelectFieldProProps) =>
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <DimensionAndMeasureSingleSelectField<Measure>
+        ariaLabel={title}
         selectedValue={selectedMeasure}
         options={measureOptions}
         placeholder={placeholder}

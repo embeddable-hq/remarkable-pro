@@ -71,6 +71,7 @@ const DateComparisonSelectFieldPro = (props: DateComparisonSelectFieldPro) => {
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <SingleSelectField
+        ariaLabel={title}
         startIcon={IconCalendarTime}
         clearable
         placeholder={placeholder}

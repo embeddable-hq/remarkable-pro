@@ -36,6 +36,7 @@ const DimensionSingleSelectFieldPro = (props: DimensionSingleSelectFieldProProps
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <DimensionAndMeasureSingleSelectField<Dimension>
+        ariaLabel={title}
         selectedValue={selectedDimension}
         options={dimensionOptions}
         placeholder={placeholder}
