@@ -389,13 +389,13 @@ describe('getBarChartProData', () => {
       { product: 'High', revenue: '0' },
     ];
 
-    const result = getBarChartProData({ data, dimension, measures: [makeMeasure()], maxItems: 2 });
+    const result = getBarChartProData({ data, dimension, measures: [makeMeasure()] });
 
-    expect(groupTailAsOther).toHaveBeenCalledWith(
+    expect(groupTailAsOther).toHaveBeenLastCalledWith(
       [data[2], data[0], data[1]],
       dimension,
       [makeMeasure()],
-      2,
+      undefined,
     );
     expect(result.labels).toEqual(['High', 'Low', 'Mid']);
   });
