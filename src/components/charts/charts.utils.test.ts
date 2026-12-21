@@ -1005,7 +1005,13 @@ describe('sortByCustomOrder', () => {
     expect(sortByCustomOrder([1, 2, true], ['true', '2'])).toEqual([true, 2, 1]);
   });
 
-  it('keeps the order when there is no custom order', () => {
-    expect(sortByCustomOrder(['b', '', 'a'], undefined)).toEqual(['b', '', 'a']);
+  it('uses the first position of a duplicated entry', () => {
+    expect(sortByCustomOrder(['b', 'a'], ['a', 'b', 'a'])).toEqual(['a', 'b']);
+  });
+
+  it('returns the same array when there is no custom order', () => {
+    const items = ['b', '', 'a'];
+    expect(sortByCustomOrder(items, undefined)).toBe(items);
+    expect(sortByCustomOrder(items, [])).toBe(items);
   });
 });

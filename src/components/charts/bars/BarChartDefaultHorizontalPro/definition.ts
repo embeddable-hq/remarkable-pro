@@ -9,6 +9,7 @@ import {
 import { definePreview, EmbeddedComponentMeta, Inputs } from '@embeddable.com/react';
 import Component from './index';
 import { inputs } from '../../../component.inputs.constants';
+import { barAxis } from '../bars.inputs.constants';
 import { previewData } from '../../../preview.data.constants';
 import { getDimensionWithGranularity } from '../../utils/granularity.utils';
 import { subInputs } from '../../../component.subinputs.constants';
@@ -28,11 +29,7 @@ const meta = {
       ...inputs.measures,
       inputs: [...inputs.measures.inputs, subInputs.color, subInputs.showValueAsPercentage],
     },
-    {
-      ...inputs.dimensionWithGranularitySelectField,
-      label: 'Y-axis',
-      inputs: [...inputs.dimensionWithGranularitySelectField.inputs, subInputs.customOrder],
-    },
+    { ...barAxis, label: 'Y-axis' },
     inputs.title,
     inputs.description,
     inputs.tooltip,

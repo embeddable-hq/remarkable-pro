@@ -98,12 +98,13 @@ export const getBarChartProData = (
   }
 
   const themeFormatter = getThemeFormatter(theme);
+  const orderedData = sortByCustomOrder(
+    props.data,
+    props.dimension.inputs?.customOrder,
+    (item) => item[props.dimension.name],
+  );
   const groupedData = groupTailAsOther(
-    sortByCustomOrder(
-      props.data,
-      props.dimension.inputs?.customOrder,
-      (item) => item[props.dimension.name],
-    ),
+    orderedData,
     props.dimension,
     props.measures,
     props.maxItems,

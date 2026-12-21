@@ -23,13 +23,15 @@ const compareAsString = (a: unknown, b: unknown): number => {
 
 export const sortByCustomOrder = <T>(
   items: T[],
-  customOrder: string[] = [],
+  customOrder: string[] | undefined,
   getValue: (item: T) => unknown = (item) => item,
 ): T[] => {
-  const rank = (item: T) => {
-    const index = customOrder.indexOf(String(getValue(item)));
-    return index === -1 ? customOrder.length : index;
-  };
+  if (!customOrder?.length) return items;
+  const ranks = new Map<string, number>();
+  customOrder.forEach((value, index) => {
+    if (!ranks.has(value)) ranks.set(value, index);
+  });
+  const rank = (item: T) => ranks.get(String(getValue(item))) ?? customOrder.length;
   return [...items].sort((a, b) => rank(a) - rank(b));
 };
 

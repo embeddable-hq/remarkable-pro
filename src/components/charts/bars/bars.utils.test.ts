@@ -117,9 +117,9 @@ describe('getBarStackedChartProData', () => {
     const measure = makeMeasure({ name: 'sales' });
 
     const data = [
-      { category: 'A', region: 'North', sales: '0' },
-      { category: 'B', region: 'East', sales: '0' },
-      { category: 'C', region: 'South', sales: '0' },
+      { category: 'A', region: 'North', sales: '10' },
+      { category: 'B', region: 'East', sales: '20' },
+      { category: 'C', region: 'South', sales: '30' },
     ];
 
     const result = getBarStackedChartProData(
@@ -128,10 +128,10 @@ describe('getBarStackedChartProData', () => {
     );
 
     expect(result.labels).toEqual(['C', 'A', 'B']);
-    expect(result.datasets.map((d) => (d as { rawLabel?: string }).rawLabel)).toEqual([
-      'South',
-      'North',
-      'East',
+    expect(result.datasets.map((d) => [(d as { rawLabel?: string }).rawLabel, d.data])).toEqual([
+      ['South', [30, 0, 0]],
+      ['North', [0, 10, 0]],
+      ['East', [0, 0, 20]],
     ]);
   });
 
@@ -384,9 +384,9 @@ describe('getBarChartProData', () => {
   it('orders bars by the custom value order', () => {
     const dimension = makeDimension({ name: 'product', inputs: { customOrder: ['High', 'Low'] } });
     const data = [
-      { product: 'Low', revenue: '0' },
-      { product: 'Mid', revenue: '0' },
-      { product: 'High', revenue: '0' },
+      { product: 'Low', revenue: '1' },
+      { product: 'Mid', revenue: '2' },
+      { product: 'High', revenue: '3' },
     ];
 
     const result = getBarChartProData({ data, dimension, measures: [makeMeasure()] });
@@ -398,6 +398,7 @@ describe('getBarChartProData', () => {
       undefined,
     );
     expect(result.labels).toEqual(['High', 'Low', 'Mid']);
+    expect(result.datasets[0]!.data).toEqual(['3', '1', '2']);
   });
 
   it('maps dimension values to labels', () => {
