@@ -108,11 +108,11 @@ describe('getBarStackedChartProData', () => {
   });
 
   it('orders axis and groups by the custom value order, unlisted values last', () => {
-    const dimension = makeDimension({ name: 'category', inputs: { customOrder: 'C, A' } });
+    const dimension = makeDimension({ name: 'category', inputs: { customOrder: ['C', 'A'] } });
     const groupDimension = makeDimension({
       name: 'region',
       nativeType: 'string',
-      inputs: { customOrder: 'South,North' },
+      inputs: { customOrder: ['South', 'North'] },
     });
     const measure = makeMeasure({ name: 'sales' });
 
@@ -382,7 +382,7 @@ describe('getBarChartProData', () => {
   });
 
   it('orders bars by the custom value order', () => {
-    const dimension = makeDimension({ name: 'product', inputs: { customOrder: 'High, Low' } });
+    const dimension = makeDimension({ name: 'product', inputs: { customOrder: ['High', 'Low'] } });
     const data = [
       { product: 'Low', revenue: '0' },
       { product: 'Mid', revenue: '0' },

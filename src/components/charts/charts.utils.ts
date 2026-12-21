@@ -23,13 +23,12 @@ const compareAsString = (a: unknown, b: unknown): number => {
 
 export const sortByCustomOrder = <T>(
   items: T[],
-  customOrder: string | undefined,
+  customOrder: string[] = [],
   getValue: (item: T) => unknown = (item) => item,
 ): T[] => {
-  const order = customOrder?.split(',').map((value) => value.trim()) ?? [];
   const rank = (item: T) => {
-    const index = order.indexOf(String(getValue(item)));
-    return index === -1 ? order.length : index;
+    const index = customOrder.indexOf(String(getValue(item)));
+    return index === -1 ? customOrder.length : index;
   };
   return [...items].sort((a, b) => rank(a) - rank(b));
 };

@@ -994,14 +994,18 @@ describe('createGroupedClickHandler', () => {
 
 describe('sortByCustomOrder', () => {
   it('puts listed values first in list order and keeps unlisted values in their order', () => {
-    expect(sortByCustomOrder(['d', 'c', 'b', 'a'], ' a ,c')).toEqual(['a', 'c', 'd', 'b']);
+    expect(sortByCustomOrder(['d', 'c', 'b', 'a'], ['a', 'c'])).toEqual(['a', 'c', 'd', 'b']);
+  });
+
+  it('matches values that contain commas', () => {
+    expect(sortByCustomOrder(['x', 'Smith, John'], ['Smith, John'])).toEqual(['Smith, John', 'x']);
   });
 
   it('matches non-string values by their string form', () => {
-    expect(sortByCustomOrder([1, 2, true], 'true, 2')).toEqual([true, 2, 1]);
+    expect(sortByCustomOrder([1, 2, true], ['true', '2'])).toEqual([true, 2, 1]);
   });
 
   it('keeps the order when there is no custom order', () => {
-    expect(sortByCustomOrder(['b', 'a'], undefined)).toEqual(['b', 'a']);
+    expect(sortByCustomOrder(['b', '', 'a'], undefined)).toEqual(['b', '', 'a']);
   });
 });

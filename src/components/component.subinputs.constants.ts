@@ -180,9 +180,10 @@ const ignoreEmptyDate = {
 const customOrder = {
   name: 'customOrder',
   type: 'string',
+  array: true,
   label: 'Custom value order',
   description:
-    'Comma-separated list of data values, e.g. Low, Medium, High. Listed values are shown first, in this order. Other values follow.',
+    'Data values in the order to show them, e.g. Low, Medium, High. Listed values are shown first. Other values follow.',
   supportedTypes: ['string', 'number', 'boolean'],
 } as const;
 
