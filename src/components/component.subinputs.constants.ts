@@ -177,6 +177,15 @@ const ignoreEmptyDate = {
   defaultValue: false,
 } as const;
 
+const customOrder = {
+  name: 'customOrder',
+  type: 'string',
+  label: 'Custom value order',
+  description:
+    'Comma-separated list of data values, e.g. Low, Medium, High. Listed values are shown first, in this order. Other values follow.',
+  supportedTypes: ['string', 'number', 'boolean'],
+} as const;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const dimensionMeasureSubInputs: any[] = [
   prefix,
@@ -248,4 +257,5 @@ export const subInputs = {
   ignoreEmptyDate,
   columnAggregation,
   rowAggregation,
+  customOrder,
 };
