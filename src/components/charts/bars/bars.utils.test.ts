@@ -12,13 +12,16 @@ import { getChartColors } from '@embeddable.com/remarkable-ui';
 import type { Context } from 'chartjs-plugin-datalabels';
 
 vi.mock('../../../theme/formatter/formatter.utils', () => ({ getThemeFormatter: vi.fn() }));
-vi.mock('../charts.utils', async (importOriginal) => ({
-  groupTailAsOther: vi.fn(),
-  getDatalabelPercentage: vi.fn(),
-  getDimensionWithoutTruncation: vi.fn((d) => d),
-  uniqueSortedWithOtherLast: (await importOriginal<typeof import('../charts.utils')>())
-    .uniqueSortedWithOtherLast,
-}));
+vi.mock('../charts.utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../charts.utils')>();
+  return {
+    groupTailAsOther: vi.fn(),
+    getDatalabelPercentage: vi.fn(),
+    getDimensionWithoutTruncation: vi.fn((d) => d),
+    uniqueSortedWithOtherLast: actual.uniqueSortedWithOtherLast,
+    sortByCustomOrder: actual.sortByCustomOrder,
+  };
+});
 vi.mock('../../../theme/i18n/i18n', () => ({ i18n: { t: vi.fn(() => 'Other') } }));
 vi.mock('../../../theme/styles/styles.utils', () => ({ getDimensionMeasureColor: vi.fn() }));
 vi.mock('@embeddable.com/remarkable-ui', () => ({ getChartColors: vi.fn() }));
@@ -102,6 +105,34 @@ describe('getBarStackedChartProData', () => {
     );
 
     expect(result.datasets).toHaveLength(2);
+  });
+
+  it('orders axis and groups by the custom value order, unlisted values last', () => {
+    const dimension = makeDimension({ name: 'category', inputs: { customOrder: 'C, A' } });
+    const groupDimension = makeDimension({
+      name: 'region',
+      nativeType: 'string',
+      inputs: { customOrder: 'South,North' },
+    });
+    const measure = makeMeasure({ name: 'sales' });
+
+    const data = [
+      { category: 'A', region: 'North', sales: '0' },
+      { category: 'B', region: 'East', sales: '0' },
+      { category: 'C', region: 'South', sales: '0' },
+    ];
+
+    const result = getBarStackedChartProData(
+      { data, dimension, groupDimension, measure },
+      makeTheme(),
+    );
+
+    expect(result.labels).toEqual(['C', 'A', 'B']);
+    expect(result.datasets.map((d) => (d as { rawLabel?: string }).rawLabel)).toEqual([
+      'South',
+      'North',
+      'East',
+    ]);
   });
 
   it('fills missing group/axis combinations with 0', () => {
@@ -348,6 +379,25 @@ describe('getBarChartProData', () => {
     const result = getBarChartProData({ data, dimension, measures }, makeTheme());
 
     expect(result.datasets).toHaveLength(2);
+  });
+
+  it('orders bars by the custom value order', () => {
+    const dimension = makeDimension({ name: 'product', inputs: { customOrder: 'High, Low' } });
+    const data = [
+      { product: 'Low', revenue: '0' },
+      { product: 'Mid', revenue: '0' },
+      { product: 'High', revenue: '0' },
+    ];
+
+    const result = getBarChartProData({ data, dimension, measures: [makeMeasure()], maxItems: 2 });
+
+    expect(groupTailAsOther).toHaveBeenCalledWith(
+      [data[2], data[0], data[1]],
+      dimension,
+      [makeMeasure()],
+      2,
+    );
+    expect(result.labels).toEqual(['High', 'Low', 'Mid']);
   });
 
   it('maps dimension values to labels', () => {
