@@ -28,7 +28,11 @@ const meta = {
       ...inputs.measures,
       inputs: [...inputs.measures.inputs, subInputs.color, subInputs.showValueAsPercentage],
     },
-    { ...inputs.dimensionWithGranularitySelectField, label: 'Y-axis' },
+    {
+      ...inputs.dimensionWithGranularitySelectField,
+      label: 'Y-axis',
+      inputs: [...inputs.dimensionWithGranularitySelectField.inputs, subInputs.customOrder],
+    },
     inputs.title,
     inputs.description,
     inputs.tooltip,

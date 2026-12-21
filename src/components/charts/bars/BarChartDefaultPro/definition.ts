@@ -31,6 +31,7 @@ const meta = {
     {
       ...inputs.dimensionWithGranularitySelectField,
       label: 'X-axis',
+      inputs: [...inputs.dimensionWithGranularitySelectField.inputs, subInputs.customOrder],
     },
     inputs.title,
     inputs.description,
