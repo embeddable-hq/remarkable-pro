@@ -183,7 +183,7 @@ const customOrder = {
   array: true,
   label: 'Custom value order',
   description:
-    'Data values in the order to show them, e.g. Low, Medium, High. Listed values are shown first. Other values follow.',
+    'Data values in the order to show them, e.g. Low, Medium, High. Listed values are shown first. Other values follow. "Limit top" settings still pick the values by measure; this order only sorts them. With "max items", listed values are kept before the rest go into Other.',
   supportedTypes: ['string', 'number', 'boolean'],
 } as const;
 

@@ -135,6 +135,26 @@ describe('getBarStackedChartProData', () => {
     ]);
   });
 
+  it('applies the custom order only to the top N axis values', () => {
+    const dimension = makeDimension({ name: 'category', inputs: { customOrder: ['D', 'B'] } });
+    const groupDimension = makeDimension({ name: 'region', nativeType: 'string' });
+    const measure = makeMeasure({ name: 'sales' });
+
+    const data = [
+      { category: 'A', region: 'North', sales: '10' },
+      { category: 'B', region: 'North', sales: '20' },
+      { category: 'D', region: 'North', sales: '5' },
+    ];
+
+    const result = getBarStackedChartProData(
+      { data, dimension, groupDimension, measure, axisOrder: ['A', 'B'] },
+      makeTheme(),
+    );
+
+    expect(result.labels).toEqual(['B', 'A']);
+    expect(result.datasets[0]!.data).toEqual([20, 10]);
+  });
+
   it('fills missing group/axis combinations with 0', () => {
     const dimension = makeDimension({ name: 'category' });
     const groupDimension = makeDimension({ name: 'region', nativeType: 'string' });
