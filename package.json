@@ -10,7 +10,10 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "*.type.emb.*",
+    "*.options.emb.*",
+    "embeddable-types-*.js"
   ],
   "files": [
     "dist",
