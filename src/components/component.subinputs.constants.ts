@@ -177,6 +177,16 @@ const ignoreEmptyDate = {
   defaultValue: false,
 } as const;
 
+const customOrder = {
+  name: 'customOrder',
+  type: 'string',
+  array: true,
+  label: 'Custom value order',
+  description:
+    'Data values in the order to show them, e.g. Low, Medium, High. Listed values are shown first. Other values follow. "Limit top" settings still pick the values by measure; this order only sorts them. With "max items", listed values are kept before the rest go into Other.',
+  supportedTypes: ['string', 'number', 'boolean'],
+} as const;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const dimensionMeasureSubInputs: any[] = [
   prefix,
@@ -248,4 +258,5 @@ export const subInputs = {
   ignoreEmptyDate,
   columnAggregation,
   rowAggregation,
+  customOrder,
 };

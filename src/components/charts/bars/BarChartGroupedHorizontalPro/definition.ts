@@ -2,6 +2,7 @@ import { Granularity, OrderDirection, Value } from '@embeddable.com/core';
 import { definePreview, EmbeddedComponentMeta, Inputs } from '@embeddable.com/react';
 import Component from './index';
 import { inputs } from '../../../component.inputs.constants';
+import { barAxis, barGroupBy } from '../bars.inputs.constants';
 import { previewData } from '../../../preview.data.constants';
 import { getDimensionWithGranularity } from '../../utils/granularity.utils';
 import {
@@ -27,8 +28,8 @@ const meta = {
   inputs: [
     inputs.dataset,
     inputs.measure,
-    { ...inputs.dimensionWithGranularitySelectField, name: 'yAxis', label: 'Y-axis' },
-    { ...inputs.dimension, name: 'groupBy', label: 'Group by' },
+    { ...barAxis, name: 'yAxis', label: 'Y-axis' },
+    barGroupBy,
     inputs.title,
     inputs.description,
     inputs.tooltip,

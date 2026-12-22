@@ -21,6 +21,20 @@ const compareAsString = (a: unknown, b: unknown): number => {
   return 0;
 };
 
+export const sortByCustomOrder = <T>(
+  items: T[],
+  customOrder: string[] | undefined,
+  getValue: (item: T) => unknown = (item) => item,
+): T[] => {
+  if (!customOrder?.length) return items;
+  const ranks = new Map<string, number>();
+  customOrder.forEach((value, index) => {
+    if (!ranks.has(value)) ranks.set(value, index);
+  });
+  const rank = (item: T) => ranks.get(String(getValue(item))) ?? customOrder.length;
+  return [...items].sort((a, b) => rank(a) - rank(b));
+};
+
 export const uniqueSortedWithOtherLast = <T>(values: T[]): NonNullable<T>[] => {
   const otherLabel = i18n.t('common.other') as NonNullable<T>;
   const unique = [...new Set(values)].filter((value): value is NonNullable<T> => value != null);

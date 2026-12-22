@@ -7,6 +7,7 @@ import {
   getDatalabelPercentage,
   getDimensionWithoutTruncation,
   groupTailAsOther,
+  sortByCustomOrder,
   uniqueSortedWithOtherLast,
 } from '../charts.utils';
 import { getDimensionFieldName } from '../../../utils/data.utils';
@@ -30,9 +31,15 @@ export const getBarStackedChartProData = (
   const uniqueAxis = [...new Set(data.map((d) => d[dimension.name]).filter((d) => d != null))];
   uniqueAxis.sort();
 
-  const axis = props.axisOrder ? props.axisOrder.filter((v) => uniqueAxis.includes(v)) : uniqueAxis;
+  const axis = sortByCustomOrder(
+    props.axisOrder ? props.axisOrder.filter((v) => uniqueAxis.includes(v)) : uniqueAxis,
+    dimension.inputs?.customOrder,
+  );
   const groupDimensionName = getDimensionFieldName(groupDimension);
-  const groupBy = uniqueSortedWithOtherLast(data.map((d) => d[groupDimensionName]));
+  const groupBy = sortByCustomOrder(
+    uniqueSortedWithOtherLast(data.map((d) => d[groupDimensionName])),
+    groupDimension.inputs?.customOrder,
+  );
 
   const chartColors = getChartColors();
   const datasets = groupBy.map((groupByItem, index) => {
@@ -91,7 +98,17 @@ export const getBarChartProData = (
   }
 
   const themeFormatter = getThemeFormatter(theme);
-  const groupedData = groupTailAsOther(props.data, props.dimension, props.measures, props.maxItems);
+  const orderedData = sortByCustomOrder(
+    props.data,
+    props.dimension.inputs?.customOrder,
+    (item) => item[props.dimension.name],
+  );
+  const groupedData = groupTailAsOther(
+    orderedData,
+    props.dimension,
+    props.measures,
+    props.maxItems,
+  );
   const chartColors = getChartColors();
   const usedBackgroundColors = new Set<string>();
   const usedBorderColors = new Set<string>();

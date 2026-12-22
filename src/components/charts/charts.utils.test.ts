@@ -11,6 +11,7 @@ import {
   groupTailAsOtherPerGroup,
   isOtherBucketableMeasure,
   mergeGroupOtherResults,
+  sortByCustomOrder,
   uniqueSortedWithOtherLast,
   tagRowsAsOtherGroup,
 } from './charts.utils';
@@ -988,5 +989,29 @@ describe('createGroupedClickHandler', () => {
     handler({ elementAtEvent: [] } as unknown as ChartClickArgs);
 
     expect(onClicked).not.toHaveBeenCalled();
+  });
+});
+
+describe('sortByCustomOrder', () => {
+  it('puts listed values first in list order and keeps unlisted values in their order', () => {
+    expect(sortByCustomOrder(['d', 'c', 'b', 'a'], ['a', 'c'])).toEqual(['a', 'c', 'd', 'b']);
+  });
+
+  it('matches values that contain commas', () => {
+    expect(sortByCustomOrder(['x', 'Smith, John'], ['Smith, John'])).toEqual(['Smith, John', 'x']);
+  });
+
+  it('matches non-string values by their string form', () => {
+    expect(sortByCustomOrder([1, 2, true], ['true', '2'])).toEqual([true, 2, 1]);
+  });
+
+  it('uses the first position of a duplicated entry', () => {
+    expect(sortByCustomOrder(['b', 'a'], ['a', 'b', 'a'])).toEqual(['a', 'b']);
+  });
+
+  it('returns the same array when there is no custom order', () => {
+    const items = ['b', '', 'a'];
+    expect(sortByCustomOrder(items, undefined)).toBe(items);
+    expect(sortByCustomOrder(items, [])).toBe(items);
   });
 });
