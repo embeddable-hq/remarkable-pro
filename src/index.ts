@@ -148,6 +148,12 @@ export type { FunnelChartProProps } from './components/charts/funnel/FunnelChart
 export * from './components/charts/funnel/FunnelChartPro/FunnelChartPro.utils';
 export * from './components/charts/funnel/FunnelChartPro/definition';
 
+// Charts - Sankey
+export * as SankeyChartPro from './components/charts/sankey/SankeyChartPro';
+export type { SankeyChartProProps } from './components/charts/sankey/SankeyChartPro';
+export * from './components/charts/sankey/SankeyChartPro/SankeyChartPro.utils';
+export * from './components/charts/sankey/SankeyChartPro/definition';
+
 // Charts - Tables
 export * as HeatMapPro from './components/charts/tables/HeatMapPro';
 export type { HeatMapProProps } from './components/charts/tables/HeatMapPro';
