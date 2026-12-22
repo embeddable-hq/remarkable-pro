@@ -1,5 +1,11 @@
 # @embeddable/remarkable-ui
 
+## 0.17.1
+
+### Patch Changes
+
+- 50a05c2: Fix the empty `dist/embeddable-types-*.js` (empty since 0.12.2): declare the custom type files and the built types file as side effects, so the library's custom types and their options are in the types file again. Workspaces get them after updating remarkable-pro and pushing again.
+
 ## 0.17.0
 
 ### Minor Changes
