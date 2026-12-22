@@ -50,6 +50,7 @@ export type ThemeCharts = {
   scatterChartPro?: { options: Partial<ChartOptions<'scatter'>> };
   bubbleChartPro?: { options: Partial<ChartOptions<'bubble'>> };
   funnelChartPro?: { options: Partial<ChartOptions<'funnel'>> };
+  sankeyChartPro?: { options: Partial<ChartOptions<'sankey'>> };
 };
 
 export type ThemeDefaults = {
