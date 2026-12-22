@@ -37,6 +37,7 @@ const meta = {
     inputs.title,
     inputs.description,
     inputs.tooltip,
+    inputs.maxResults,
     inputs.showTooltips,
     { ...inputs.showValueLabels, defaultValue: false },
     inputs.menuOptions,
@@ -88,6 +89,8 @@ const loadDataResultsArgs = (
 ): LoadDataRequest => ({
   from: inputs.dataset,
   select: [inputs.sourceDimension, inputs.targetDimension, inputs.flowMeasure],
+  orderBy: [{ property: inputs.flowMeasure, direction: 'desc' }],
+  limit: inputs.maxResults,
   timezone: getClientContextTimezone(clientContext?.timezone),
 });
 

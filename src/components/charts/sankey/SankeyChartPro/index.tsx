@@ -66,7 +66,7 @@ const SankeyChartPro = (props: SankeyChartProProps) => {
 
   return (
     <ChartCard
-      data={results}
+      data={data.datasets[0]?.data.length ? results : { ...results, data: [] }}
       dimensionsAndMeasures={[sourceDimension, targetDimension, flowMeasure]}
       errorMessage={results.error}
       {...asChartCardHeaderProps(props)}

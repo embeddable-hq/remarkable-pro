@@ -14,7 +14,13 @@ const { sankeyChartPro } = await import('./definition');
 const sourceDimension = { name: 'source' };
 const targetDimension = { name: 'target' };
 const flowMeasure = { name: 'count' };
-const inputs = { dataset: { name: 'ds' }, sourceDimension, targetDimension, flowMeasure } as any;
+const inputs = {
+  dataset: { name: 'ds' },
+  sourceDimension,
+  targetDimension,
+  flowMeasure,
+  maxResults: 500,
+} as any;
 
 describe('SankeyChartPro definition', () => {
   it('hides value labels by default', () => {
@@ -23,12 +29,14 @@ describe('SankeyChartPro definition', () => {
     expect((input as any).defaultValue).toBe(false);
   });
 
-  it('loads the source, the target and the flow measure', () => {
+  it('loads the largest flows up to the max results', () => {
     const args = sankeyChartPro.results.loadDataArgs(inputs, { timezone: 'Europe/Madrid' });
 
     expect(args).toMatchObject({
       from: inputs.dataset,
       select: [sourceDimension, targetDimension, flowMeasure],
+      orderBy: [{ property: flowMeasure, direction: 'desc' }],
+      limit: 500,
       timezone: 'Europe/Madrid',
     });
   });

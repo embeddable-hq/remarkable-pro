@@ -90,6 +90,12 @@ describe('getSankeyChartProData', () => {
     expect(result.datasets[0]?.labels).toEqual({ 'source:A': 't(A)', 'target:B': 't(B)' });
   });
 
+  it('formats numeric node values as numbers', () => {
+    const result = getData([{ source: 5, target: 0, count: 1 }]);
+
+    expect(result.datasets[0]?.labels).toEqual({ 'source:5': '#5', 'target:0': '#0' });
+  });
+
   it('colors each flow from its source and target node colors', () => {
     const dataset = getData([
       { source: 'A', target: 'B', count: 1 },

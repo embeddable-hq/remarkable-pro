@@ -39,11 +39,13 @@ export const getSankeyChartProData = (
   const flows = new Map<string, SankeyDataPoint>();
   const labels: Record<string, string> = {};
   const colors: Record<string, string> = {};
+  let nodeCount = 0;
 
-  const addNode = (side: SankeyNodeSide, value: string, dimension: Dimension) => {
+  const addNode = (side: SankeyNodeSide, rawValue: unknown, dimension: Dimension) => {
+    const value = String(rawValue);
     const key = getSankeyNodeKey(side, value);
     if (key in labels) return key;
-    const formattedValue = themeFormatter.data(getDimensionWithoutTruncation(dimension), value);
+    const formattedValue = themeFormatter.data(getDimensionWithoutTruncation(dimension), rawValue);
     labels[key] = value === formattedValue ? i18n.t(value) : formattedValue;
     colors[key] = getDimensionMeasureColor({
       dimensionOrMeasure: dimension,
@@ -51,16 +53,16 @@ export const getSankeyChartProData = (
       color: 'background',
       value: `${dimension.name}.${value}`,
       chartColors,
-      index: Object.keys(colors).length,
+      index: nodeCount++,
     });
     return key;
   };
 
   for (const row of props.data ?? []) {
-    const sourceValue = String(row[getDimensionFieldName(props.sourceDimension)] ?? '');
-    const targetValue = String(row[getDimensionFieldName(props.targetDimension)] ?? '');
+    const sourceValue = row[getDimensionFieldName(props.sourceDimension)] ?? '';
+    const targetValue = row[getDimensionFieldName(props.targetDimension)] ?? '';
     const flow = Number(row[props.flowMeasure.name] ?? 0);
-    if (!sourceValue || !targetValue || !(flow > 0)) continue;
+    if (sourceValue === '' || targetValue === '' || !(flow > 0)) continue;
 
     const from = addNode('source', sourceValue, props.sourceDimension);
     const to = addNode('target', targetValue, props.targetDimension);

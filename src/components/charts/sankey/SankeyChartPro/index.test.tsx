@@ -3,6 +3,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { useTheme } from '@embeddable.com/react';
 import type { DataResponse, Dimension, Measure } from '@embeddable.com/core';
 import SankeyChartPro from './index';
+import { getSankeyChartProData } from './SankeyChartPro.utils';
 import type { SankeyChartProProps } from './index';
 
 vi.mock('@embeddable.com/react', () => ({
@@ -16,12 +17,18 @@ vi.mock('../../../../theme/i18n/i18n', () => ({
 vi.mock('../../shared/ChartCard/ChartCard', () => ({
   ChartCard: ({
     children,
+    data,
     dimensionsAndMeasures,
   }: {
     children: React.ReactNode;
+    data: DataResponse;
     dimensionsAndMeasures?: unknown[];
   }) => (
-    <div data-testid="chart-card" data-count={dimensionsAndMeasures?.length ?? 0}>
+    <div
+      data-testid="chart-card"
+      data-count={dimensionsAndMeasures?.length ?? 0}
+      data-rows={data.data?.length ?? 0}
+    >
       {children}
     </div>
   ),
@@ -82,5 +89,30 @@ describe('SankeyChartPro', () => {
     render(<SankeyChartPro {...defaultProps} />);
 
     expect(screen.getByTestId('sankey-chart')).toHaveAttribute('data-tooltip-enabled', 'false');
+  });
+
+  it('passes no rows to ChartCard when every row is filtered out', () => {
+    render(
+      <SankeyChartPro
+        {...defaultProps}
+        results={{ data: [{ source: '', target: 'B', count: 1 }] } as unknown as DataResponse}
+      />,
+    );
+
+    expect(screen.getByTestId('chart-card')).toHaveAttribute('data-rows', '0');
+  });
+
+  it('passes the rows to ChartCard when there are flows', () => {
+    vi.mocked(getSankeyChartProData).mockReturnValueOnce({
+      datasets: [{ data: [{ from: 'source:A', to: 'target:B', flow: 1 }] }],
+    });
+    render(
+      <SankeyChartPro
+        {...defaultProps}
+        results={{ data: [{ source: 'A', target: 'B', count: 1 }] } as unknown as DataResponse}
+      />,
+    );
+
+    expect(screen.getByTestId('chart-card')).toHaveAttribute('data-rows', '1');
   });
 });
