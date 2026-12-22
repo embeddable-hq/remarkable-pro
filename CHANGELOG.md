@@ -1,5 +1,11 @@
 # @embeddable/remarkable-ui
 
+## 0.17.0
+
+### Minor Changes
+
+- 827c46f: Add a "Custom value order" sub-input to the axis and group-by dimensions of all bar charts. The user lists data values; listed values are drawn first, in the given order, and unlisted values follow.
+
 ## 0.16.0
 
 ### Minor Changes
