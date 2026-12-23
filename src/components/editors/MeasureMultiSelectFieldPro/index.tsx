@@ -87,6 +87,7 @@ const MeasureMultiSelectFieldPro = (props: MeasureMultiSelectFieldProProps) => {
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <MultiSelectField
+        ariaLabel={title}
         isClearable={clearable}
         disableApplyButton={!clearable && pendingValues.length === 0}
         isSearchable

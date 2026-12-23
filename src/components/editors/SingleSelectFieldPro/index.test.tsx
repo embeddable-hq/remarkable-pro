@@ -34,6 +34,7 @@ vi.mock('@embeddable.com/remarkable-ui', () => ({
     placeholder,
     isLoading,
     noOptionsMessage,
+    ariaLabel,
     options,
   }: {
     value?: string;
@@ -43,6 +44,7 @@ vi.mock('@embeddable.com/remarkable-ui', () => ({
     placeholder?: string;
     isLoading?: boolean;
     noOptionsMessage?: string;
+    ariaLabel?: string;
     options: { value: string; label: string }[];
   }) => (
     <div
@@ -52,6 +54,7 @@ vi.mock('@embeddable.com/remarkable-ui', () => ({
       data-placeholder={placeholder ?? ''}
       data-loading={String(isLoading ?? false)}
       data-no-options-message={noOptionsMessage ?? ''}
+      data-aria-label={ariaLabel ?? ''}
     >
       {options.map((o) => (
         <button key={o.value} data-testid={`option-${o.value}`} onClick={() => onChange(o.value)}>
@@ -235,5 +238,13 @@ describe('SingleSelectFieldPro', () => {
       <SingleSelectFieldPro dimension={country} results={makeResults([])} onChange={onChange} />,
     );
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('names the field after its title', () => {
+    const { getByTestId } = render(
+      <SingleSelectFieldPro dimension={country} results={makeResults(['US'])} title="Country" />,
+    );
+
+    expect(getByTestId('single-select')).toHaveAttribute('data-aria-label', 'Country');
   });
 });

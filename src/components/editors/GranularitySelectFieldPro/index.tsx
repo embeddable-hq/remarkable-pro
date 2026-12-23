@@ -42,6 +42,7 @@ const GranularitySelectFieldPro = (props: GranularitySelectFieldProProps) => {
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <GranularitySelectField
+        ariaLabel={title}
         clearable={clearable}
         placeholder={placeholder}
         granularity={granularity}

@@ -154,7 +154,7 @@ const DateRangePickerPresets = (props: DateRangePickerPresetsProps) => {
         triggerComponent={
           <SelectFieldTrigger
             startIcon={IconCalendarFilled}
-            aria-label={placeholder}
+            aria-label={title || placeholder}
             placeholder={placeholder}
             valueLabel={valueLabel}
             onClear={handleClear}

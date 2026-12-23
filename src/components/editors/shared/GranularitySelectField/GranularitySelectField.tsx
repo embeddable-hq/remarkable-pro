@@ -18,7 +18,10 @@ export type GranularitySelectFieldProps = {
   granularity?: TGranularityValue;
   granularities?: TGranularityValue[];
 } & ChartCardHeaderProps &
-  Pick<SingleSelectFieldProps<string>, 'variant' | 'side' | 'align' | 'clearable' | 'placeholder'>;
+  Pick<
+    SingleSelectFieldProps<string>,
+    'variant' | 'side' | 'align' | 'clearable' | 'placeholder' | 'ariaLabel'
+  >;
 
 export const GranularitySelectField = (props: GranularitySelectFieldProps) => {
   const theme: Theme = useTheme() as Theme;
@@ -33,6 +36,7 @@ export const GranularitySelectField = (props: GranularitySelectFieldProps) => {
     variant,
     side,
     align,
+    ariaLabel,
     onChange,
   } = props;
 
@@ -65,6 +69,7 @@ export const GranularitySelectField = (props: GranularitySelectFieldProps) => {
 
   return (
     <SingleSelectField
+      ariaLabel={ariaLabel}
       variant={variant}
       clearable={clearable}
       placeholder={placeholder}

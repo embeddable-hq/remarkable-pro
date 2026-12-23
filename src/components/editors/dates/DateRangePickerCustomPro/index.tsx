@@ -59,6 +59,7 @@ const DateRangePickerPresets = (props: DateRangePickerPresetsProps) => {
   return (
     <EditorCard title={title} description={description} tooltip={tooltip}>
       <DateRangePickerField
+        ariaLabel={title}
         startIcon={IconCalendarFilled}
         locale={locale}
         clearable={clearable}
