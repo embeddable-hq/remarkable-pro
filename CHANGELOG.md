@@ -1,5 +1,11 @@
 # @embeddable/remarkable-ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 41c81c6: Add SankeyChartPro component
+
 ## 0.17.1
 
 ### Patch Changes
