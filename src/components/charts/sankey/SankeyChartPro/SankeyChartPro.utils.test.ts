@@ -3,6 +3,7 @@ import type { ChartClickArgs } from '@embeddable.com/remarkable-ui';
 import type { TooltipItem } from 'chart.js';
 import type { SankeyScriptableContext } from 'chartjs-chart-sankey';
 import { dispatchEventUserInteraction } from '../../../../utils/events.utils';
+import { getDimensionMeasureColor } from '../../../../theme/styles/styles.utils';
 import {
   createSankeyClickHandler,
   getSankeyChartProData,
@@ -23,7 +24,8 @@ vi.mock('../../../../utils/events.utils', () => ({
   dispatchEventUserInteraction: vi.fn(),
 }));
 
-vi.mock('../../../../theme/formatter/formatter.utils', () => ({
+vi.mock('../../../../theme/formatter/formatter.utils', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getThemeFormatter: vi.fn(() => ({
     data: vi.fn((_dim: unknown, value: unknown) =>
       typeof value === 'number' ? `#${value}` : value,
@@ -48,19 +50,31 @@ const timeDimension = {
 } as unknown as Dimension;
 const flowMeasure = { name: 'count', inputs: {} } as unknown as Measure;
 
+const truncatedSourceDimension = {
+  name: 'source',
+  inputs: { maxCharacters: 6 },
+} as unknown as Dimension;
+const truncatedRows = [{ source: 'Organic search', target: 'B', count: 3 }];
+const getTruncatedData = () =>
+  getSankeyChartProData({
+    data: truncatedRows,
+    sourceDimension: truncatedSourceDimension,
+    targetDimension,
+    flowMeasure,
+  });
+
 const getData = (data: Record<string, unknown>[]) =>
   getSankeyChartProData({ data, sourceDimension, targetDimension, flowMeasure });
 
 describe('getSankeyChartProData', () => {
-  it('maps rows to flows and sums duplicated pairs', () => {
+  it('maps each row to one flow', () => {
     const result = getData([
-      { source: 'A', target: 'B', count: 10 },
       { source: 'A', target: 'B', count: '5' },
       { source: 'A', target: 'C', count: 3 },
     ]);
 
     expect(result.datasets[0]?.data).toEqual([
-      { from: 'source:A', to: 'target:B', flow: 15 },
+      { from: 'source:A', to: 'target:B', flow: 5 },
       { from: 'source:A', to: 'target:C', flow: 3 },
     ]);
   });
@@ -96,6 +110,13 @@ describe('getSankeyChartProData', () => {
     expect(result.datasets[0]?.labels).toEqual({ 'source:5': '#5', 'target:0': '#0' });
   });
 
+  it('truncates node labels to the max characters of the dimension', () => {
+    expect(getTruncatedData().datasets[0]?.labels).toEqual({
+      'source:Organic search': 't(Orga...',
+      'target:B': 't(B)',
+    });
+  });
+
   it('colors each flow from its source and target node colors', () => {
     const dataset = getData([
       { source: 'A', target: 'B', count: 1 },
@@ -109,6 +130,19 @@ describe('getSankeyChartProData', () => {
 
     expect(colorFrom(ctx)).toBe('source.C@2');
     expect(colorTo(ctx)).toBe('target.B@1');
+  });
+
+  it('shares one used colors set across all nodes', () => {
+    vi.mocked(getDimensionMeasureColor).mockClear();
+    getData([
+      { source: 'A', target: 'B', count: 1 },
+      { source: 'C', target: 'B', count: 1 },
+    ]);
+
+    const sets = vi.mocked(getDimensionMeasureColor).mock.calls.map(([args]) => args.usedColors);
+    expect(sets).toHaveLength(3);
+    expect(sets[0]).toBeInstanceOf(Set);
+    expect(new Set(sets).size).toBe(1);
   });
 
   it('handles undefined data', () => {
@@ -143,6 +177,22 @@ describe('getSankeyChartProOptions', () => {
     } as unknown as TooltipItem<'sankey'>;
 
     expect(label(context)).toBe('Alpha: #9');
+  });
+
+  it('shows full node labels in node and flow tooltips', () => {
+    const dataset = getTruncatedData().datasets[0];
+    const flowContext = {
+      element: {},
+      raw: { from: 'source:Organic search', to: 'target:B', flow: 3 },
+      dataset,
+    } as unknown as TooltipItem<'sankey'>;
+    const nodeContext = {
+      element: { node: { key: 'source:Organic search', in: 0, out: 3 } },
+      dataset,
+    } as unknown as TooltipItem<'sankey'>;
+
+    expect(label(flowContext)).toBe('t(Organic search) → t(B): #3');
+    expect(label(nodeContext)).toBe('t(Organic search): #3');
   });
 
   it('formats value labels with the measure', () => {
@@ -185,6 +235,12 @@ describe('createSankeyClickHandler', () => {
         measureValue: 4,
       }),
     );
+  });
+
+  it('emits the original value when the node label is truncated', () => {
+    expect(
+      click(0, truncatedRows, { sourceDimension: truncatedSourceDimension, targetDimension }),
+    ).toHaveBeenCalledWith(expect.objectContaining({ sourceDimensionValue: 'Organic search' }));
   });
 
   it('keeps colons in the clicked values', () => {

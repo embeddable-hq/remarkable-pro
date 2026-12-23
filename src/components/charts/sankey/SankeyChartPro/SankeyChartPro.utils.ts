@@ -1,8 +1,8 @@
 import { DataResponse, Dimension, Measure, TimeRange } from '@embeddable.com/core';
 import { ChartClickArgs, getChartColors } from '@embeddable.com/remarkable-ui';
-import { ChartData, ChartOptions } from 'chart.js';
+import { ChartData, ChartDataset, ChartOptions } from 'chart.js';
 import type { SankeyDataPoint, SankeyNode, SankeyScriptableContext } from 'chartjs-chart-sankey';
-import { getThemeFormatter } from '../../../../theme/formatter/formatter.utils';
+import { getSubInputValue, getThemeFormatter } from '../../../../theme/formatter/formatter.utils';
 import { i18n } from '../../../../theme/i18n/i18n';
 import { remarkableTheme } from '../../../../theme/theme.constants';
 import { Theme } from '../../../../theme/theme.types';
@@ -25,6 +25,15 @@ const getSankeyNodeKey = (side: SankeyNodeSide, value: string) => `${side}:${val
 
 const getSankeyNodeValue = (key: string) => key.slice(key.indexOf(':') + 1);
 
+type SankeyChartProDataset = { fullLabels?: Record<string, string> };
+
+const truncateLabel = (label: string, dimension: Dimension) => {
+  const maxCharacters = getSubInputValue(dimension, 'maxCharacters');
+  return maxCharacters != null && label.length > maxCharacters
+    ? `${label.substring(0, maxCharacters)}...`
+    : label;
+};
+
 export const getSankeyChartProData = (
   props: {
     data: DataResponse['data'];
@@ -36,9 +45,11 @@ export const getSankeyChartProData = (
 ): ChartData<'sankey'> => {
   const themeFormatter = getThemeFormatter(theme);
   const chartColors = getChartColors();
-  const flows = new Map<string, SankeyDataPoint>();
+  const flows: SankeyDataPoint[] = [];
   const labels: Record<string, string> = {};
+  const fullLabels: Record<string, string> = {};
   const colors: Record<string, string> = {};
+  const usedColors = new Set<string>();
   let nodeCount = 0;
 
   const addNode = (side: SankeyNodeSide, rawValue: unknown, dimension: Dimension) => {
@@ -46,7 +57,8 @@ export const getSankeyChartProData = (
     const key = getSankeyNodeKey(side, value);
     if (key in labels) return key;
     const formattedValue = themeFormatter.data(getDimensionWithoutTruncation(dimension), rawValue);
-    labels[key] = value === formattedValue ? i18n.t(value) : formattedValue;
+    fullLabels[key] = value === formattedValue ? i18n.t(value) : formattedValue;
+    labels[key] = truncateLabel(fullLabels[key], dimension);
     colors[key] = getDimensionMeasureColor({
       dimensionOrMeasure: dimension,
       theme,
@@ -54,34 +66,36 @@ export const getSankeyChartProData = (
       value: `${dimension.name}.${value}`,
       chartColors,
       index: nodeCount++,
+      usedColors,
     });
     return key;
   };
 
+  const sourceFieldName = getDimensionFieldName(props.sourceDimension);
+  const targetFieldName = getDimensionFieldName(props.targetDimension);
+
   for (const row of props.data ?? []) {
-    const sourceValue = row[getDimensionFieldName(props.sourceDimension)] ?? '';
-    const targetValue = row[getDimensionFieldName(props.targetDimension)] ?? '';
+    const sourceValue = row[sourceFieldName] ?? '';
+    const targetValue = row[targetFieldName] ?? '';
     const flow = Number(row[props.flowMeasure.name] ?? 0);
     if (sourceValue === '' || targetValue === '' || !(flow > 0)) continue;
 
-    const from = addNode('source', sourceValue, props.sourceDimension);
-    const to = addNode('target', targetValue, props.targetDimension);
-    const flowKey = JSON.stringify([from, to]);
-    const existing = flows.get(flowKey);
-    if (existing) existing.flow += flow;
-    else flows.set(flowKey, { from, to, flow });
+    flows.push({
+      from: addNode('source', sourceValue, props.sourceDimension),
+      to: addNode('target', targetValue, props.targetDimension),
+      flow,
+    });
   }
 
-  return {
-    datasets: [
-      {
-        data: [...flows.values()],
-        labels,
-        colorFrom: (ctx: SankeyScriptableContext) => colors[ctx.raw?.from],
-        colorTo: (ctx: SankeyScriptableContext) => colors[ctx.raw?.to],
-      },
-    ],
+  const dataset: ChartDataset<'sankey'> & SankeyChartProDataset = {
+    data: flows,
+    labels,
+    fullLabels,
+    colorFrom: (ctx: SankeyScriptableContext) => colors[ctx.raw?.from],
+    colorTo: (ctx: SankeyScriptableContext) => colors[ctx.raw?.to],
   };
+
+  return { datasets: [dataset] };
 };
 
 const getClickedDimensionValue = (key: string, dimension: Dimension) => {
@@ -147,7 +161,8 @@ export const getSankeyChartProOptions = (
       tooltip: {
         callbacks: {
           label: (context) => {
-            const labels = context.dataset.labels ?? {};
+            const labels =
+              (context.dataset as SankeyChartProDataset).fullLabels ?? context.dataset.labels ?? {};
             const node = (context.element as { node?: SankeyNode }).node;
             if (node) return `${labels[node.key] ?? node.key}: ${formatFlow(node.in || node.out)}`;
             const { from, to, flow } = context.raw as SankeyDataPoint;
